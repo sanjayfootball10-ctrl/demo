@@ -1,0 +1,798 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>EventSphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e1a;--bg2:#111827;--bg3:#1a2235;--card:#1e2a3d;
+  --accent:#6c63ff;--accent2:#a78bfa;--accent3:#38bdf8;
+  --green:#22d3a0;--orange:#fb923c;--red:#f87171;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --border:#2a3a55;--border2:#3a4d6a;
+  --radius:16px;--radiusSm:10px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* LOGIN PAGE */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.login-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a0e1a 0%,#0d1533 50%,#0a0e1a 100%)}
+.login-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.25}
+.orb1{width:500px;height:500px;background:#6c63ff;top:-100px;right:-100px}
+.orb2{width:400px;height:400px;background:#38bdf8;bottom:-80px;left:-80px}
+.orb3{width:300px;height:300px;background:#a78bfa;top:40%;left:30%}
+.login-card{position:relative;z-index:10;background:rgba(30,42,61,0.8);border:1px solid var(--border2);border-radius:24px;padding:48px 44px;width:440px;max-width:95vw;backdrop-filter:blur(20px)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo .logo-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent3));border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px}
+.login-logo h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;background:linear-gradient(90deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-logo p{color:var(--text2);font-size:14px;margin-top:4px}
+.tabs{display:flex;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:28px;gap:4px}
+.tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);transition:.2s}
+.tab.active{background:var(--accent);color:#fff}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-group input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.form-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;border-radius:12px;padding:14px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;margin-top:4px}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.login-footer{text-align:center;margin-top:20px;font-size:13px;color:var(--text2)}
+.error-msg{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:10px 14px;color:var(--red);font-size:13px;margin-bottom:16px}
+
+/* MAIN APP */
+#mainApp{display:none;min-height:100vh;flex-direction:column}
+
+/* HEADER */
+.header{background:rgba(17,24,39,.95);border-bottom:1px solid var(--border);padding:0 24px;height:68px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.header-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(90deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;margin-right:8px}
+.search-wrap{flex:1;max-width:480px;position:relative}
+.search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:10px 16px 10px 40px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.settings-btn{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 14px;color:var(--text2);cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;transition:.2s;font-family:'DM Sans',sans-serif}
+.settings-btn:hover{border-color:var(--accent);color:var(--text)}
+.user-avatar{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent3));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer}
+
+/* CONTENT */
+.content{padding:28px 24px;max-width:1400px;margin:0 auto;width:100%}
+
+/* SECTION */
+.section{margin-bottom:36px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.section-badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.badge-upcoming{background:rgba(108,99,255,.15);color:var(--accent2);border:1px solid rgba(108,99,255,.3)}
+.badge-ongoing{background:rgba(34,211,160,.12);color:var(--green);border:1px solid rgba(34,211,160,.3)}
+.badge-finished{background:rgba(100,116,139,.12);color:var(--text3);border:1px solid rgba(100,116,139,.2)}
+.section-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.event-count{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--text2)}
+
+/* EVENT CARDS GRID */
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+
+/* EVENT CARD */
+.event-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:.25s;position:relative}
+.event-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.event-card-img{width:100%;height:160px;object-fit:cover;display:block;background:var(--bg3)}
+.event-card-img-placeholder{width:100%;height:160px;background:linear-gradient(135deg,var(--bg3),var(--bg2));display:flex;align-items:center;justify-content:center;font-size:40px}
+.event-card-body{padding:16px}
+.event-type-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.tag-technical{background:rgba(56,189,248,.12);color:var(--accent3)}
+.tag-nontechnical{background:rgba(251,146,60,.12);color:var(--orange)}
+.tag-symposium{background:rgba(167,139,250,.12);color:var(--accent2)}
+.tag-workshop{background:rgba(34,211,160,.12);color:var(--green)}
+.tag-hackathon{background:rgba(248,113,113,.12);color:var(--red)}
+.tag-extracurricular{background:rgba(251,191,36,.12);color:#fbbf24}
+.event-card h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.event-card .event-meta{font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:3px}
+.event-card .event-meta span{display:flex;align-items:center;gap:5px}
+.ongoing-badge{position:absolute;top:12px;right:12px;background:var(--green);color:#000;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.finished-overlay{position:absolute;top:0;left:0;right:0;height:160px;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.finished-badge{background:rgba(100,116,139,.8);color:var(--text);font-size:13px;font-weight:600;padding:6px 16px;border-radius:20px}
+
+/* CREATE EVENT BLOCK */
+.create-section{margin-bottom:36px}
+.create-block{background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(56,189,248,.1));border:1.5px dashed var(--accent);border-radius:24px;padding:32px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.create-block::before{content:'';position:absolute;top:-50%;right:-20%;width:300px;height:300px;background:radial-gradient(circle,rgba(108,99,255,.15),transparent 70%);pointer-events:none}
+.create-block:hover{background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(56,189,248,.15));border-color:var(--accent2);transform:scale(1.005)}
+.create-block-left h2{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;background:linear-gradient(90deg,var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.create-block-left p{color:var(--text2);margin-top:6px;font-size:14px}
+.create-block-right{width:72px;height:72px;background:linear-gradient(135deg,var(--accent),var(--accent3));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+
+/* FOOTER */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:32px 24px;margin-top:auto}
+.footer-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.footer h4{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:12px;color:var(--accent2)}
+.footer p,.footer a{font-size:13px;color:var(--text2);line-height:1.8;text-decoration:none}
+.footer a:hover{color:var(--accent2)}
+
+/* MODAL OVERLAY */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:24px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;padding:32px}
+.modal h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px}
+.modal .modal-sub{color:var(--text2);font-size:14px;margin-bottom:24px}
+.modal-close{float:right;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif}
+.modal-close:hover{color:var(--text);border-color:var(--border2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group-m{margin-bottom:16px}
+.form-group-m label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-group-m input,.form-group-m select,.form-group-m textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.form-group-m input:focus,.form-group-m select:focus,.form-group-m textarea:focus{border-color:var(--accent)}
+.form-group-m select option{background:var(--bg2)}
+.form-group-m textarea{resize:vertical;min-height:80px}
+.coord-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.coord-row input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.coord-row button{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:8px 12px;color:var(--red);cursor:pointer;font-size:14px}
+.add-coord{background:rgba(34,211,160,.08);border:1px dashed rgba(34,211,160,.3);border-radius:8px;padding:8px;width:100%;color:var(--green);cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;margin-top:4px}
+.add-coord:hover{background:rgba(34,211,160,.12)}
+.file-upload{border:2px dashed var(--border2);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:.2s}
+.file-upload:hover{border-color:var(--accent);background:rgba(108,99,255,.05)}
+.file-upload input{display:none}
+.file-upload p{color:var(--text2);font-size:13px;margin-top:6px}
+.preview-img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-top:12px}
+.modal-actions{display:flex;gap:12px;margin-top:24px}
+.btn-submit{flex:1;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;border-radius:12px;padding:13px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s}
+.btn-submit:hover{opacity:.9}
+.btn-cancel{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:13px 20px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s}
+.btn-cancel:hover{color:var(--text);border-color:var(--border2)}
+
+/* EVENT DETAIL MODAL */
+.event-detail-img{width:100%;height:200px;object-fit:cover;border-radius:14px;margin-bottom:20px}
+.event-detail-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.detail-item{background:var(--bg3);border-radius:10px;padding:12px}
+.detail-item label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px}
+.detail-item span{font-size:14px;font-weight:500}
+.reg-section{border-top:1px solid var(--border);padding-top:20px;margin-top:4px}
+.reg-section h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px}
+.success-msg{background:rgba(34,211,160,.1);border:1px solid rgba(34,211,160,.3);border-radius:10px;padding:14px;color:var(--green);font-size:14px;text-align:center}
+.coord-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.coord-chip{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--text2)}
+
+/* SETTINGS PANEL */
+.settings-panel{position:fixed;top:0;right:-360px;width:360px;height:100vh;background:var(--bg2);border-left:1px solid var(--border2);z-index:300;transition:.3s;overflow-y:auto;padding:24px}
+.settings-panel.open{right:0}
+.settings-panel h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:24px}
+.settings-section{margin-bottom:28px}
+.settings-section h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:12px;font-weight:600}
+.profile-section{background:var(--bg3);border-radius:14px;padding:20px;text-align:center}
+.profile-avatar{width:72px;height:72px;background:linear-gradient(135deg,var(--accent),var(--accent3));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin:0 auto 12px}
+.profile-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.profile-email{color:var(--text2);font-size:13px;margin-top:3px}
+.notif-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.notif-row label{font-size:14px;color:var(--text)}
+.toggle{width:42px;height:24px;background:var(--border2);border-radius:12px;cursor:pointer;position:relative;transition:.2s}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:9px;top:3px;left:3px;transition:.2s}
+.toggle.on::after{left:21px}
+.logout-btn{width:100%;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:10px;padding:12px;color:var(--red);cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;margin-top:8px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+.no-events{color:var(--text3);font-size:14px;padding:20px 0;text-align:center;width:100%}
+
+/* SEARCH RESULTS */
+.search-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;z-index:150;overflow:hidden;max-height:300px;overflow-y:auto}
+.search-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;transition:.15s}
+.search-item:hover{background:var(--bg3)}
+.search-item:last-child{border-bottom:none}
+.search-item .si-name{font-size:14px;font-weight:500}
+.search-item .si-meta{font-size:12px;color:var(--text2)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-bg"></div>
+  <div class="login-orb orb1"></div>
+  <div class="login-orb orb2"></div>
+  <div class="login-orb orb3"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">🎯</div>
+      <h1>EventSphere</h1>
+      <p>Your college event management platform</p>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('login')">Sign In</div>
+      <div class="tab" onclick="switchTab('signup')">Sign Up</div>
+    </div>
+    <div id="loginError" class="error-msg" style="display:none"></div>
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@college.edu" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign In to EventSphere</button>
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signupEmail" placeholder="you@college.edu" />
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" id="signupDept" placeholder="Computer Science" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPass" placeholder="Create a password" />
+      </div>
+      <button class="btn-primary" onclick="doSignup()">Create Account</button>
+    </div>
+    <div class="login-footer">
+      <p id="loginHint">Demo: use any email & password to sign in</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none;flex-direction:column">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-logo">🎯 EventSphere</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search events, departments, types..." oninput="doSearch()" onblur="setTimeout(()=>hideSearch(),200)"/>
+      <div id="searchDropdown" class="search-dropdown" style="display:none"></div>
+    </div>
+    <div class="header-actions">
+      <button class="settings-btn" onclick="toggleSettings()">⚙️ Settings</button>
+      <div class="user-avatar" id="userAvatarBtn" onclick="toggleSettings()">?</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="content">
+
+    <!-- UPCOMING EVENTS -->
+    <div class="section" id="upcomingSection">
+      <div class="section-header">
+        <div class="section-badge badge-upcoming">🗓 Upcoming</div>
+        <h2 class="section-title">Upcoming Events</h2>
+        <span class="event-count" id="upcomingCount">0</span>
+      </div>
+      <div class="events-grid" id="upcomingGrid"></div>
+    </div>
+
+    <!-- ONGOING EVENTS -->
+    <div class="section" id="ongoingSection">
+      <div class="section-header">
+        <div class="section-badge badge-ongoing">🟢 Live Now</div>
+        <h2 class="section-title">Ongoing Events</h2>
+        <span class="event-count" id="ongoingCount">0</span>
+      </div>
+      <div class="events-grid" id="ongoingGrid"></div>
+    </div>
+
+    <!-- FINISHED EVENTS -->
+    <div class="section" id="finishedSection">
+      <div class="section-header">
+        <div class="section-badge badge-finished">✅ Completed</div>
+        <h2 class="section-title">Finished Events</h2>
+        <span class="event-count" id="finishedCount">0</span>
+      </div>
+      <div class="events-grid" id="finishedGrid"></div>
+    </div>
+
+    <!-- CREATE EVENT BLOCK -->
+    <div class="create-section">
+      <div class="create-block" onclick="openCreateModal()">
+        <div class="create-block-left">
+          <h2>+ Create New Event</h2>
+          <p>Organise a technical, cultural or academic event for your college community</p>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <span style="background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--accent2)">Technical</span>
+            <span style="background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.25);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--orange)">Workshop</span>
+            <span style="background:rgba(34,211,160,.1);border:1px solid rgba(34,211,160,.25);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--green)">Hackathon</span>
+            <span style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--red)">Symposium</span>
+          </div>
+        </div>
+        <div class="create-block-right">🚀</div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>🎯 EventSphere</h4>
+        <p>The all-in-one platform for managing college events. Create, discover, and register for events effortlessly.</p>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <p>📧 <a href="#">support@eventsphere.edu</a></p>
+        <p>📞 +91 98765 43210</p>
+        <p>📍 College Campus, Main Building, Room 204</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <p><a href="#">Help Center</a></p>
+        <p><a href="#">Event Guidelines</a></p>
+        <p><a href="#">Privacy Policy</a></p>
+        <p><a href="#">Terms of Use</a></p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);color:var(--text3);font-size:12px">
+      © 2025 EventSphere — Made with ❤️ for College Communities
+    </div>
+  </footer>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settingsPanel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <h2 style="margin:0">Settings</h2>
+    <button class="modal-close" onclick="toggleSettings()">✕ Close</button>
+  </div>
+  <div class="settings-section">
+    <h3>Profile</h3>
+    <div class="profile-section">
+      <div class="profile-avatar" id="profileAvatar">U</div>
+      <div class="profile-name" id="profileName">User</div>
+      <div class="profile-email" id="profileEmail">user@college.edu</div>
+      <div id="profileDept" style="margin-top:4px;font-size:13px;color:var(--text3)"></div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <h3>Notification Settings</h3>
+    <div class="notif-row">
+      <label>Event Reminders</label>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="notif-row">
+      <label>New Events in My Dept</label>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="notif-row">
+      <label>Registration Confirmation</label>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="notif-row" style="border:none">
+      <label>Event Status Changes</label>
+      <div class="toggle" onclick="this.classList.toggle('on')"></div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <h3>Account</h3>
+    <button class="logout-btn" onclick="doLogout()">🚪 Sign Out</button>
+  </div>
+</div>
+
+<!-- CREATE EVENT MODAL -->
+<div class="modal-overlay" id="createModal" style="display:none">
+  <div class="modal">
+    <button class="modal-close" onclick="closeCreateModal()">✕ Close</button>
+    <h2>🚀 Create Event</h2>
+    <p class="modal-sub">Fill in the details to publish your event to the college community</p>
+
+    <div class="form-row">
+      <div class="form-group-m">
+        <label>Event Name *</label>
+        <input type="text" id="ce_name" placeholder="e.g. CodeFest 2025"/>
+      </div>
+      <div class="form-group-m">
+        <label>Event Type *</label>
+        <select id="ce_type">
+          <option value="">Select type</option>
+          <option>Technical</option>
+          <option>Non-Technical</option>
+          <option>Symposium</option>
+          <option>Workshop</option>
+          <option>Hackathon</option>
+          <option>Extra Curricular Activities</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-m">
+        <label>Department *</label>
+        <input type="text" id="ce_dept" placeholder="e.g. Computer Science"/>
+      </div>
+      <div class="form-group-m">
+        <label>Year / Batch</label>
+        <select id="ce_year">
+          <option>All Years</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+          <option>PG</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-m">
+        <label>Event Date *</label>
+        <input type="datetime-local" id="ce_date"/>
+      </div>
+      <div class="form-group-m">
+        <label>End Date *</label>
+        <input type="datetime-local" id="ce_enddate"/>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-m">
+        <label>Contact Email *</label>
+        <input type="email" id="ce_email" placeholder="coordinator@college.edu"/>
+      </div>
+      <div class="form-group-m">
+        <label>Registration Fee</label>
+        <input type="text" id="ce_fee" placeholder="Free / ₹100"/>
+      </div>
+    </div>
+
+    <div class="form-group-m">
+      <label>Event Description</label>
+      <textarea id="ce_desc" placeholder="Describe your event..."></textarea>
+    </div>
+
+    <div class="form-group-m">
+      <label>Co-ordinators (max 5)</label>
+      <div id="coordsContainer">
+        <div class="coord-row">
+          <input type="text" placeholder="Name" class="coord-name"/>
+          <input type="text" placeholder="Contact No." class="coord-contact"/>
+        </div>
+      </div>
+      <button class="add-coord" onclick="addCoord()" id="addCoordBtn">+ Add Co-ordinator</button>
+    </div>
+
+    <div class="form-group-m">
+      <label>Event Banner Image</label>
+      <div class="file-upload" onclick="document.getElementById('ce_img').click()">
+        <div style="font-size:28px">🖼</div>
+        <p>Click to upload event banner</p>
+        <p style="font-size:11px;color:var(--text3)">JPG, PNG up to 5MB</p>
+        <input type="file" id="ce_img" accept="image/*" onchange="previewImage(event)"/>
+        <img id="ce_imgPreview" class="preview-img" style="display:none"/>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitEvent()">🚀 Publish Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal" style="display:none">
+  <div class="modal" id="detailContent"></div>
+</div>
+
+<script>
+// ---- STORAGE HELPERS ----
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))||null}catch{return null}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v))},
+};
+
+// ---- CURRENT USER ----
+let currentUser = DB.get('es_user');
+
+function getEvents(){return DB.get('es_events')||[];}
+function saveEvents(evs){DB.set('es_events',evs);}
+function getUsers(){return DB.get('es_users')||[];}
+function saveUsers(u){DB.set('es_users',u);}
+function getRegs(){return DB.get('es_regs')||[];}
+function saveRegs(r){DB.set('es_regs',r);}
+
+// Seed demo data if empty
+(function seedDemo(){
+  if(getEvents().length>0)return;
+  const now=new Date();
+  const d=(h)=>{const x=new Date();x.setHours(x.getHours()+h);return x.toISOString();};
+  const events=[
+    {id:'e1',name:'CodeFest 2025',type:'Technical',dept:'Computer Science',year:'All Years',date:d(48),enddate:d(72),email:'codefest@cs.edu',fee:'Free',desc:'Annual coding competition with challenges from easy to expert level.',coords:[{name:'Rahul Kumar',contact:'9876543210'},{name:'Priya Singh',contact:'9876543211'}],image:'',createdBy:'demo@college.edu'},
+    {id:'e2',name:'Startup Hackathon',type:'Hackathon',dept:'Management',year:'All Years',date:d(120),enddate:d(148),email:'hack@mgmt.edu',fee:'₹200',desc:'Build, pitch and win! 24-hour hackathon for aspiring entrepreneurs.',coords:[{name:'Ananya Rao',contact:'9876543212'}],image:'',createdBy:'demo@college.edu'},
+    {id:'e3',name:'Design Workshop',type:'Workshop',dept:'Fine Arts',year:'2nd Year',date:d(-2),enddate:d(10),email:'design@arts.edu',fee:'₹150',desc:'Hands-on workshop on UI/UX design fundamentals.',coords:[{name:'Meera Nair',contact:'9876543213'},{name:'Kiran Patel',contact:'9876543214'}],image:'',createdBy:'demo@college.edu'},
+    {id:'e4',name:'Inter-College Symposium',type:'Symposium',dept:'Electronics',year:'3rd Year',date:d(-96),enddate:d(-72),email:'symposium@ece.edu',fee:'₹100',desc:'National level symposium on emerging technologies.',coords:[{name:'Vijay Menon',contact:'9876543215'}],image:'',createdBy:'demo@college.edu'},
+    {id:'e5',name:'Cultural Night',type:'Extra Curricular Activities',dept:'Cultural Committee',year:'All Years',date:d(200),enddate:d(216),email:'cultural@college.edu',fee:'Free',desc:'Annual cultural fest with music, dance, drama and art exhibitions.',coords:[{name:'Lakshmi Iyer',contact:'9876543216'},{name:'Rohan Das',contact:'9876543217'}],image:'',createdBy:'demo@college.edu'},
+  ];
+  saveEvents(events);
+})();
+
+// ---- AUTH ----
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',i===(t==='login'?0:1)));
+  document.getElementById('loginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=t==='signup'?'block':'none';
+  document.getElementById('loginError').style.display='none';
+}
+function showError(msg){const e=document.getElementById('loginError');e.textContent=msg;e.style.display='block';}
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  if(!email||!pass){showError('Please enter email and password.');return;}
+  const users=getUsers();
+  const found=users.find(u=>u.email===email&&u.password===pass);
+  if(found){currentUser=found;DB.set('es_user',found);bootApp();}
+  else{
+    // auto-create account for demo
+    const nu={email,password:pass,name:email.split('@')[0],dept:'General',avatar:email[0].toUpperCase()};
+    users.push(nu);saveUsers(users);currentUser=nu;DB.set('es_user',nu);bootApp();
+  }
+}
+function doSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const dept=document.getElementById('signupDept').value.trim();
+  const pass=document.getElementById('signupPass').value;
+  if(!name||!email||!pass){showError('Please fill all required fields.');return;}
+  const users=getUsers();
+  if(users.find(u=>u.email===email)){showError('Account already exists. Please sign in.');return;}
+  const nu={email,password:pass,name,dept,avatar:name[0].toUpperCase()};
+  users.push(nu);saveUsers(users);currentUser=nu;DB.set('es_user',nu);bootApp();
+}
+function doLogout(){
+  DB.set('es_user',null);currentUser=null;
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('settingsPanel').classList.remove('open');
+}
+
+// ---- BOOT APP ----
+function bootApp(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  document.getElementById('userAvatarBtn').textContent=currentUser.avatar||currentUser.name[0].toUpperCase();
+  document.getElementById('profileName').textContent=currentUser.name;
+  document.getElementById('profileEmail').textContent=currentUser.email;
+  document.getElementById('profileDept').textContent=currentUser.dept||'';
+  document.getElementById('profileAvatar').textContent=currentUser.avatar||currentUser.name[0].toUpperCase();
+  renderAll();
+}
+
+// Check auto-login
+if(currentUser){bootApp();}
+
+// ---- EVENT STATUS ----
+function getStatus(ev){
+  const now=new Date();
+  const start=new Date(ev.date);
+  const end=new Date(ev.enddate);
+  if(now<start)return'upcoming';
+  if(now>=start&&now<=end)return'ongoing';
+  return'finished';
+}
+
+// ---- RENDER ----
+function typeClass(t){
+  const m={'Technical':'technical','Non-Technical':'nontechnical','Symposium':'symposium','Workshop':'workshop','Hackathon':'hackathon','Extra Curricular Activities':'extracurricular'};
+  return m[t]||'technical';
+}
+function typeEmoji(t){
+  const m={'Technical':'💻','Non-Technical':'🎭','Symposium':'🎓','Workshop':'🛠','Hackathon':'⚡','Extra Curricular Activities':'🎨'};
+  return m[t]||'📅';
+}
+function fmtDate(d){return new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+function makeCard(ev,status){
+  const div=document.createElement('div');
+  div.className='event-card';
+  div.onclick=()=>openDetail(ev.id);
+  const imgHtml=ev.image
+    ?`<img class="event-card-img" src="${ev.image}" alt="${ev.name}"/>`
+    :`<div class="event-card-img-placeholder">${typeEmoji(ev.type)}</div>`;
+  const ongoingBadge=status==='ongoing'?`<div class="ongoing-badge">● LIVE</div>`:'';
+  const finishedOv=status==='finished'?`<div class="finished-overlay"><span class="finished-badge">✅ Ended</span></div>`:'';
+  div.innerHTML=`
+    ${imgHtml}
+    ${finishedOv}
+    ${ongoingBadge}
+    <div class="event-card-body">
+      <div class="event-type-tag tag-${typeClass(ev.type)}">${ev.type}</div>
+      <h3>${ev.name}</h3>
+      <div class="event-meta">
+        <span>🏛 ${ev.dept}</span>
+        <span>📅 ${fmtDate(ev.date)}</span>
+        <span>💰 ${ev.fee||'Free'}</span>
+        ${status==='ongoing'?`<span style="color:var(--green);font-weight:600">🔴 Registration ${status==='ongoing'?'Open':'Closed'}</span>`:''}
+      </div>
+    </div>`;
+  return div;
+}
+
+function renderAll(filter){
+  const all=getEvents();
+  const up=[],on=[],fin=[];
+  all.forEach(ev=>{
+    const s=getStatus(ev);
+    const match=!filter||ev.name.toLowerCase().includes(filter)||ev.dept.toLowerCase().includes(filter)||ev.type.toLowerCase().includes(filter);
+    if(!match)return;
+    if(s==='upcoming')up.push(ev);
+    else if(s==='ongoing')on.push(ev);
+    else fin.push(ev);
+  });
+
+  function fill(grid,evs,status){
+    grid.innerHTML='';
+    if(!evs.length){grid.innerHTML=`<div class="no-events">No ${status} events right now</div>`;return;}
+    evs.forEach(ev=>grid.appendChild(makeCard(ev,status)));
+  }
+  fill(document.getElementById('upcomingGrid'),up,'upcoming');
+  fill(document.getElementById('ongoingGrid'),on,'ongoing');
+  fill(document.getElementById('finishedGrid'),fin,'finished');
+  document.getElementById('upcomingCount').textContent=up.length;
+  document.getElementById('ongoingCount').textContent=on.length;
+  document.getElementById('finishedCount').textContent=fin.length;
+}
+
+// ---- SEARCH ----
+function doSearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  if(!q){hideSearch();return;}
+  const all=getEvents();
+  const res=all.filter(ev=>ev.name.toLowerCase().includes(q)||ev.dept.toLowerCase().includes(q)||ev.type.toLowerCase().includes(q)).slice(0,6);
+  const dd=document.getElementById('searchDropdown');
+  if(!res.length){dd.innerHTML=`<div class="search-item"><div class="si-name" style="color:var(--text2)">No events found</div></div>`;dd.style.display='block';return;}
+  dd.innerHTML=res.map(ev=>`<div class="search-item" onclick="openDetail('${ev.id}')"><span style="font-size:20px">${typeEmoji(ev.type)}</span><div><div class="si-name">${ev.name}</div><div class="si-meta">${ev.dept} · ${ev.type} · ${fmtDate(ev.date)}</div></div></div>`).join('');
+  dd.style.display='block';
+}
+function hideSearch(){document.getElementById('searchDropdown').style.display='none';}
+
+// ---- CREATE EVENT ----
+function openCreateModal(){document.getElementById('createModal').style.display='flex';}
+function closeCreateModal(){document.getElementById('createModal').style.display='none';}
+
+let coordCount=1;
+function addCoord(){
+  if(coordCount>=5)return;
+  coordCount++;
+  const row=document.createElement('div');
+  row.className='coord-row';
+  row.innerHTML=`<input type="text" placeholder="Name" class="coord-name"/><input type="text" placeholder="Contact No." class="coord-contact"/><button onclick="this.parentElement.remove();coordCount--">✕</button>`;
+  document.getElementById('coordsContainer').appendChild(row);
+  if(coordCount>=5)document.getElementById('addCoordBtn').style.display='none';
+}
+
+function previewImage(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{const img=document.getElementById('ce_imgPreview');img.src=ev.target.result;img.style.display='block';};
+  reader.readAsDataURL(file);
+}
+
+function submitEvent(){
+  const name=document.getElementById('ce_name').value.trim();
+  const type=document.getElementById('ce_type').value;
+  const dept=document.getElementById('ce_dept').value.trim();
+  const date=document.getElementById('ce_date').value;
+  const enddate=document.getElementById('ce_enddate').value;
+  const email=document.getElementById('ce_email').value.trim();
+  if(!name||!type||!dept||!date||!enddate||!email){alert('Please fill all required fields (*).');return;}
+  if(new Date(date)<=new Date()){alert('Event date must be in the future.');return;}
+  if(new Date(enddate)<=new Date(date)){alert('End date must be after start date.');return;}
+
+  const coordNames=document.querySelectorAll('.coord-name');
+  const coordContacts=document.querySelectorAll('.coord-contact');
+  const coords=[];
+  coordNames.forEach((n,i)=>{if(n.value.trim())coords.push({name:n.value.trim(),contact:coordContacts[i]?.value.trim()||''});});
+
+  const imgPreview=document.getElementById('ce_imgPreview');
+  const ev={
+    id:'e'+Date.now(),
+    name,type,dept,
+    year:document.getElementById('ce_year').value,
+    date,enddate,email,
+    fee:document.getElementById('ce_fee').value||'Free',
+    desc:document.getElementById('ce_desc').value,
+    coords,
+    image:imgPreview.style.display!=='none'?imgPreview.src:'',
+    createdBy:currentUser.email
+  };
+
+  const evs=getEvents();evs.push(ev);saveEvents(evs);
+  closeCreateModal();
+  // reset
+  ['ce_name','ce_dept','ce_date','ce_enddate','ce_email','ce_fee','ce_desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ce_type').value='';
+  document.getElementById('ce_imgPreview').style.display='none';
+  document.getElementById('coordsContainer').innerHTML=`<div class="coord-row"><input type="text" placeholder="Name" class="coord-name"/><input type="text" placeholder="Contact No." class="coord-contact"/></div>`;
+  coordCount=1;document.getElementById('addCoordBtn').style.display='block';
+  renderAll();
+}
+
+// ---- EVENT DETAIL ----
+function openDetail(id){
+  const ev=getEvents().find(e=>e.id===id);if(!ev)return;
+  const status=getStatus(ev);
+  const regs=getRegs().filter(r=>r.eventId===id);
+  const userReg=regs.find(r=>r.email===currentUser.email);
+
+  let regForm='';
+  if(status==='upcoming'||status==='ongoing'){
+    if(userReg){
+      regForm=`<div class="success-msg">✅ You are registered for this event!<br/><small>Reg ID: ${userReg.regId}</small></div>`;
+    } else {
+      regForm=`
+      <div class="reg-section">
+        <h3>📝 Register for this Event</h3>
+        <div class="form-row">
+          <div class="form-group-m"><label>Full Name *</label><input id="rg_name" placeholder="Your name" type="text" value="${currentUser.name}"/></div>
+          <div class="form-group-m"><label>Email *</label><input id="rg_email" type="email" value="${currentUser.email}"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-m"><label>Department *</label><input id="rg_dept" placeholder="Your dept" value="${currentUser.dept||''}"/></div>
+          <div class="form-group-m"><label>Year *</label><select id="rg_year"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>PG</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-m"><label>Roll Number</label><input id="rg_roll" placeholder="e.g. 21CS001"/></div>
+          <div class="form-group-m"><label>Phone *</label><input id="rg_phone" placeholder="10-digit number" type="tel"/></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-submit" onclick="submitRegistration('${id}')">✅ Confirm Registration</button>
+        </div>
+      </div>`;
+    }
+  } else {
+    regForm=`<div style="background:var(--bg3);border-radius:10px;padding:14px;text-align:center;color:var(--text2);font-size:14px">This event has ended. Registrations are closed.</div>`;
+  }
+
+  document.getElementById('detailContent').innerHTML=`
+    <button class="modal-close" onclick="document.getElementById('detailModal').style.display='none'">✕ Close</button>
+    ${ev.image?`<img class="event-detail-img" src="${ev.image}"/>`:`<div style="text-align:center;font-size:60px;padding:20px 0">${typeEmoji(ev.type)}</div>`}
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <span class="event-type-tag tag-${typeClass(ev.type)}">${ev.type}</span>
+      ${status==='ongoing'?`<span style="background:rgba(34,211,160,.12);border:1px solid rgba(34,211,160,.3);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--green)">● LIVE NOW</span>`:''}
+    </div>
+    <h2 style="font-family:Syne,sans-serif;font-size:24px;font-weight:800;margin-bottom:6px">${ev.name}</h2>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:18px;line-height:1.6">${ev.desc||'No description provided.'}</p>
+    <div class="event-detail-info">
+      <div class="detail-item"><label>Department</label><span>${ev.dept}</span></div>
+      <div class="detail-item"><label>Year</label><span>${ev.year}</span></div>
+      <div class="detail-item"><label>Start Date</label><span>${fmtDate(ev.date)}</span></div>
+      <div class="detail-item"><label>End Date</label><span>${fmtDate(ev.enddate)}</span></div>
+      <div class="detail-item"><label>Registration Fee</label><span>${ev.fee||'Free'}</span></div>
+      <div class="detail-item"><label>Contact</label><span style="font-size:12px">${ev.email}</span></div>
+    </div>
+    ${ev.coords&&ev.coords.length?`<div style="margin-bottom:16px"><div style="font-size:13px;color:var(--text2);margin-bottom:8px;font-weight:500">👥 Co-ordinators</div><div class="coord-chips">${ev.coords.map(c=>`<div class="coord-chip">${c.name}${c.contact?' · '+c.contact:''}</div>`).join('')}</div></div>`:''}
+    <div style="font-size:13px;color:var(--text3);margin-bottom:16px">${regs.length} registration${regs.length!==1?'s':''} so far</div>
+    ${regForm}`;
+  document.getElementById('detailModal').style.display='flex';
+}
+
+function submitRegistration(eventId){
+  const name=document.getElementById('rg_name').value.trim();
+  const email=document.getElementById('rg_email').value.trim();
+  const dept=document.getElementById('rg_dept').value.trim();
+  const phone=document.getElementById('rg_phone').value.trim();
+  if(!name||!email||!dept||!phone){alert('Please fill all required fields.');return;}
+  const reg={regId:'REG'+Date.now(),eventId,name,email,dept,year:document.getElementById('rg_year').value,roll:document.getElementById('rg_roll').value,phone,registeredAt:new Date().toISOString()};
+  const regs=getRegs();regs.push(reg);saveRegs(regs);
+  openDetail(eventId);
+}
+
+// ---- SETTINGS ----
+function toggleSettings(){
+  document.getElementById('settingsPanel').classList.toggle('open');
+}
+
+// Auto-refresh to move events between states
+setInterval(()=>renderAll(),60000);
+</script>
+</body>
+</html>
